@@ -20,8 +20,10 @@ import (
 )
 
 var (
-	errInvalidMagic        = errors.New("invalid SIF magic")
-	errIncompatibleVersion = errors.New("incompatible SIF version")
+	errInvalidMagic           = errors.New("invalid SIF magic")
+	errIncompatibleVersion    = errors.New("incompatible SIF version")
+	errInvalidDescriptorTable = errors.New("invalid descriptor table")
+	errObjectOutOfBounds      = errors.New("data object outside image")
 )
 
 // isValidSif looks at key fields from the global header to assess SIF validity.
@@ -48,6 +50,48 @@ func (f *FileImage) populateMinIDs() {
 	})
 }
 
+// imageSize returns the size of the image in rw, leaving its offset unchanged.
+func imageSize(rw io.Seeker) (int64, error) {
+	cur, err := rw.Seek(0, io.SeekCurrent)
+	if err != nil {
+		return 0, err
+	}
+	end, err := rw.Seek(0, io.SeekEnd)
+	if err != nil {
+		return 0, err
+	}
+	if _, err := rw.Seek(cur, io.SeekStart); err != nil {
+		return 0, err
+	}
+	return end, nil
+}
+
+// checkDescriptorTable verifies that the descriptor table described by h lies within an image
+// of the given size.
+func (h header) checkDescriptorTable(size int64) error {
+	n := int64(binary.Size(rawDescriptor{}))
+	if h.DescriptorsTotal < 0 || h.DescriptorsTotal > size/n ||
+		h.DescriptorsSize != h.DescriptorsTotal*n ||
+		h.DescriptorsOffset < 0 || h.DescriptorsOffset > size-h.DescriptorsSize {
+		return fmt.Errorf("%w: %d descriptors, %d bytes at offset %d, image size %d",
+			errInvalidDescriptorTable, h.DescriptorsTotal, h.DescriptorsSize, h.DescriptorsOffset, size)
+	}
+	return nil
+}
+
+// checkBounds verifies that the data object of a used descriptor lies within an image of the
+// given size.
+func (d rawDescriptor) checkBounds(size int64) error {
+	if !d.Used {
+		return nil
+	}
+	if d.Offset < 0 || d.Size < 0 || d.Offset > size-d.Size {
+		return fmt.Errorf("%w: descriptor %d: %d bytes at offset %d, image size %d",
+			errObjectOutOfBounds, d.ID, d.Size, d.Offset, size)
+	}
+	return nil
+}
+
 // loadContainer loads a SIF image from rw.
 func loadContainer(rw ReadWriter) (*FileImage, error) {
 	f := FileImage{rw: rw}
@@ -66,6 +110,17 @@ func loadContainer(rw ReadWriter) (*FileImage, error) {
 		return nil, err
 	}
 
+	size, err := imageSize(rw)
+	if err != nil {
+		return nil, fmt.Errorf("determining image size: %w", err)
+	}
+
+	// The header is not trusted yet: check the table fits in the image
+	// before sizing an allocation from it.
+	if err := f.h.checkDescriptorTable(size); err != nil {
+		return nil, err
+	}
+
 	// Read descriptors.
 	f.rds = make([]rawDescriptor, f.h.DescriptorsTotal)
 	err = binary.Read(
@@ -75,6 +130,12 @@ func loadContainer(rw ReadWriter) (*FileImage, error) {
 	)
 	if err != nil {
 		return nil, fmt.Errorf("reading descriptors: %w", err)
+	}
+
+	for i := range f.rds {
+		if err := f.rds[i].checkBounds(size); err != nil {
+			return nil, err
+		}
 	}
 
 	f.populateMinIDs()

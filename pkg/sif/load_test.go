@@ -10,6 +10,9 @@
 package sif
 
 import (
+	"bytes"
+	"encoding/binary"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -135,4 +138,96 @@ func TestLoadContainerInvalidMagic(t *testing.T) {
 		_ = fimg.UnloadContainer()
 		t.Errorf(`LoadContainerFp(fp, true) did not report an error for a container with invalid magic.`)
 	}
+}
+
+func TestLoadContainerInvalidHeader(t *testing.T) {
+	content, err := os.ReadFile(filepath.Join(corpus, "one-group.sif"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name    string
+		modify  func(h *header, rd *rawDescriptor)
+		wantErr error
+	}{
+		{"NegativeDescriptorsTotal", func(h *header, _ *rawDescriptor) { h.DescriptorsTotal = -1 }, errInvalidDescriptorTable},
+		{"HugeDescriptorsTotal", func(h *header, _ *rawDescriptor) { h.DescriptorsTotal = 1 << 31 }, errInvalidDescriptorTable},
+		{"DescriptorsSizeMismatch", func(h *header, _ *rawDescriptor) { h.DescriptorsSize-- }, errInvalidDescriptorTable},
+		{"NegativeDescriptorsOffset", func(h *header, _ *rawDescriptor) { h.DescriptorsOffset = -1 }, errInvalidDescriptorTable},
+		{"DescriptorsPastEnd", func(h *header, _ *rawDescriptor) { h.DescriptorsOffset = int64(len(content)) }, errInvalidDescriptorTable},
+		{"NegativeObjectSize", func(_ *header, rd *rawDescriptor) { rd.Size = -1 }, errObjectOutOfBounds},
+		{"NegativeObjectOffset", func(_ *header, rd *rawDescriptor) { rd.Offset = -1 }, errObjectOutOfBounds},
+		{"ObjectPastEnd", func(_ *header, rd *rawDescriptor) { rd.Size = int64(len(content)) }, errObjectOutOfBounds},
+		{"ObjectOffsetOverflow", func(_ *header, rd *rawDescriptor) { rd.Offset = 1<<63 - 1 }, errObjectOutOfBounds},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := append([]byte(nil), content...)
+
+			var h header
+			if err := binary.Read(bytes.NewReader(b), binary.LittleEndian, &h); err != nil {
+				t.Fatal(err)
+			}
+			descOff := h.DescriptorsOffset
+			var rd rawDescriptor
+			if err := binary.Read(bytes.NewReader(b[descOff:]), binary.LittleEndian, &rd); err != nil {
+				t.Fatal(err)
+			}
+			if !rd.Used {
+				t.Fatal("first descriptor of test image is unused")
+			}
+
+			tt.modify(&h, &rd)
+
+			var buf bytes.Buffer
+			if err := binary.Write(&buf, binary.LittleEndian, h); err != nil {
+				t.Fatal(err)
+			}
+			copy(b, buf.Bytes())
+			buf.Reset()
+			if err := binary.Write(&buf, binary.LittleEndian, rd); err != nil {
+				t.Fatal(err)
+			}
+			copy(b[descOff:], buf.Bytes())
+
+			f, err := LoadContainer(NewBuffer(b))
+			if err == nil {
+				_ = f.UnloadContainer()
+			}
+			if got, want := err, tt.wantErr; !errors.Is(got, want) {
+				t.Errorf("got error %v, want %v", got, want)
+			}
+		})
+	}
+}
+
+func FuzzLoadContainer(f *testing.F) {
+	images, err := filepath.Glob(filepath.Join(corpus, "*.sif"))
+	if err != nil {
+		f.Fatal(err)
+	}
+	for _, path := range images {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			f.Fatal(err)
+		}
+		f.Add(b)
+	}
+
+	f.Fuzz(func(t *testing.T, b []byte) {
+		fimg, err := LoadContainer(NewBuffer(b))
+		if err != nil {
+			return
+		}
+		ds, err := fimg.GetDescriptors()
+		if err != nil {
+			return
+		}
+		for _, d := range ds {
+			if _, err := d.GetData(); err != nil {
+				t.Errorf("descriptor %d: %v", d.ID(), err)
+			}
+		}
+	})
 }
