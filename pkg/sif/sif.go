@@ -181,6 +181,7 @@ const (
 	FsRaw                                 // raw data
 	FsEncryptedSquashfs                   // Encrypted Squashfs file system, RDONLY
 	FsGocryptfsSquashfs                   // Gocryptfs Squashfs file system, RDONLY
+	FsEro                                 // EROFS file system, RDONLY
 )
 
 // String returns a human-readable representation of t.
@@ -198,6 +199,8 @@ func (t FSType) String() string {
 		return "Encrypted squashfs"
 	case FsGocryptfsSquashfs:
 		return "Gocryptfs squashfs"
+	case FsEro:
+		return "Erofs"
 	}
 	return "Unknown"
 }
