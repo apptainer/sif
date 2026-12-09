@@ -41,11 +41,31 @@ func mountSquashFS(ctx context.Context, offset int64, path, mountPath string, mo
 	return nil
 }
 
+// mountEROFS mounts the EROFS filesystem from path at offset into mountPath.
+func mountEROFS(ctx context.Context, offset int64, path, mountPath string, mo mountOpts) error {
+	args := []string{
+		fmt.Sprintf("--offset=%d", offset),
+		filepath.Clean(path),
+		filepath.Clean(mountPath),
+	}
+	//nolint:gosec // note (gosec exclusion) - we require callers to be able to specify erofsfuse not on PATH
+	cmd := exec.CommandContext(ctx, mo.erofsfusePath, args...)
+	cmd.Stdout = mo.stdout
+	cmd.Stderr = mo.stderr
+
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("failed to mount: %w", err)
+	}
+
+	return nil
+}
+
 // mountOpts accumulates mount options.
 type mountOpts struct {
 	stdout         io.Writer
 	stderr         io.Writer
 	squashfusePath string
+	erofsfusePath  string
 }
 
 // MountOpt are used to specify mount options.
@@ -81,6 +101,20 @@ func OptMountSquashfusePath(path string) MountOpt {
 	}
 }
 
+var errErofsfusePathInvalid = errors.New("erofsfuse path must be relative or absolute")
+
+// OptMountErofsfusePath sets an explicit path to the erofsfuse binary. The path must be an
+// absolute or relative path.
+func OptMountErofsfusePath(path string) MountOpt {
+	return func(mo *mountOpts) error {
+		if filepath.Base(path) == path {
+			return errErofsfusePathInvalid
+		}
+		mo.erofsfusePath = path
+		return nil
+	}
+}
+
 var errUnsupportedFSType = errors.New("unrecognized filesystem type")
 
 // Mount mounts the primary system partition of the SIF file at path into mountPath.
@@ -91,9 +125,11 @@ var errUnsupportedFSType = errors.New("unrecognized filesystem type")
 //
 // By default, Mount searches for a squashfuse binary in the directories named by the PATH
 // environment variable. To override this behavior, consider using OptMountSquashfusePath().
+// And to override the search for a erofsfuse binary, instead use OptMountErofsfusePath().
 func Mount(ctx context.Context, path, mountPath string, opts ...MountOpt) error {
 	mo := mountOpts{
 		squashfusePath: "squashfuse",
+		erofsfusePath:  "erofsfuse",
 	}
 
 	for _, opt := range opts {
@@ -121,6 +157,8 @@ func Mount(ctx context.Context, path, mountPath string, opts ...MountOpt) error 
 	switch fs {
 	case sif.FsSquash:
 		return mountSquashFS(ctx, d.Offset(), path, mountPath, mo)
+	case sif.FsEro:
+		return mountEROFS(ctx, d.Offset(), path, mountPath, mo)
 	default:
 		return errUnsupportedFSType
 	}

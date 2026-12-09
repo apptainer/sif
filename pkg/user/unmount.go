@@ -18,8 +18,8 @@ import (
 	"path/filepath"
 )
 
-// unmountSquashFS unmounts the filesystem at mountPath.
-func unmountSquashFS(ctx context.Context, mountPath string, uo unmountOpts) error {
+// unmountFUSEFS unmounts the filesystem at mountPath, such as SquashFS or EROFS.
+func unmountFUSEFS(ctx context.Context, mountPath string, uo unmountOpts) error {
 	args := []string{
 		"-u",
 		filepath.Clean(mountPath),
@@ -93,5 +93,5 @@ func Unmount(ctx context.Context, mountPath string, opts ...UnmountOpt) error {
 		}
 	}
 
-	return unmountSquashFS(ctx, mountPath, uo)
+	return unmountFUSEFS(ctx, mountPath, uo)
 }
