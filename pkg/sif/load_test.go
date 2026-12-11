@@ -151,15 +151,51 @@ func TestLoadContainerInvalidHeader(t *testing.T) {
 		modify  func(h *header, rd *rawDescriptor)
 		wantErr error
 	}{
-		{"NegativeDescriptorsTotal", func(h *header, _ *rawDescriptor) { h.DescriptorsTotal = -1 }, errInvalidDescriptorTable},
-		{"HugeDescriptorsTotal", func(h *header, _ *rawDescriptor) { h.DescriptorsTotal = 1 << 31 }, errInvalidDescriptorTable},
-		{"DescriptorsSizeMismatch", func(h *header, _ *rawDescriptor) { h.DescriptorsSize-- }, errInvalidDescriptorTable},
-		{"NegativeDescriptorsOffset", func(h *header, _ *rawDescriptor) { h.DescriptorsOffset = -1 }, errInvalidDescriptorTable},
-		{"DescriptorsPastEnd", func(h *header, _ *rawDescriptor) { h.DescriptorsOffset = int64(len(content)) }, errInvalidDescriptorTable},
-		{"NegativeObjectSize", func(_ *header, rd *rawDescriptor) { rd.Size = -1 }, errObjectOutOfBounds},
-		{"NegativeObjectOffset", func(_ *header, rd *rawDescriptor) { rd.Offset = -1 }, errObjectOutOfBounds},
-		{"ObjectPastEnd", func(_ *header, rd *rawDescriptor) { rd.Size = int64(len(content)) }, errObjectOutOfBounds},
-		{"ObjectOffsetOverflow", func(_ *header, rd *rawDescriptor) { rd.Offset = 1<<63 - 1 }, errObjectOutOfBounds},
+		{
+			"NegativeDescriptorsTotal",
+			func(h *header, _ *rawDescriptor) { h.DescriptorsTotal = -1 },
+			errInvalidDescriptorTable,
+		},
+		{
+			"HugeDescriptorsTotal",
+			func(h *header, _ *rawDescriptor) { h.DescriptorsTotal = 1 << 31 },
+			errInvalidDescriptorTable,
+		},
+		{
+			"DescriptorsSizeMismatch",
+			func(h *header, _ *rawDescriptor) { h.DescriptorsSize-- },
+			errInvalidDescriptorTable,
+		},
+		{
+			"NegativeDescriptorsOffset",
+			func(h *header, _ *rawDescriptor) { h.DescriptorsOffset = -1 },
+			errInvalidDescriptorTable,
+		},
+		{
+			"DescriptorsPastEnd",
+			func(h *header, _ *rawDescriptor) { h.DescriptorsOffset = int64(len(content)) },
+			errInvalidDescriptorTable,
+		},
+		{
+			"NegativeObjectSize",
+			func(_ *header, rd *rawDescriptor) { rd.Size = -1 },
+			errObjectOutOfBounds,
+		},
+		{
+			"NegativeObjectOffset",
+			func(_ *header, rd *rawDescriptor) { rd.Offset = -1 },
+			errObjectOutOfBounds,
+		},
+		{
+			"ObjectPastEnd",
+			func(_ *header, rd *rawDescriptor) { rd.Size = int64(len(content)) },
+			errObjectOutOfBounds,
+		},
+		{
+			"ObjectOffsetOverflow",
+			func(_ *header, rd *rawDescriptor) { rd.Offset = 1<<63 - 1 },
+			errObjectOutOfBounds,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
