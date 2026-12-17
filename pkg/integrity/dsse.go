@@ -93,7 +93,8 @@ func (de *dsseDecoder) verifyMessage(ctx context.Context, r io.Reader, h crypto.
 	}
 
 	var decoded []byte
-	v := dsse.WrapMultiVerifierWithOpts(metadataMediaType, 1, vs,
+	v := dsse.WrapMultiVerifierWithOpts(
+		metadataMediaType, 1, vs,
 		dsse.WithDecodedPayload(&decoded),
 		dsse.WithExpectedPayloadType(metadataMediaType),
 	)

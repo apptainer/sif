@@ -176,7 +176,8 @@ func (gs *groupSigner) sign(ctx context.Context) (sif.DescriptorInput, error) {
 	}
 
 	// Prepare SIF data object descriptor.
-	return sif.NewDescriptorInput(sif.DataSignature, &b,
+	return sif.NewDescriptorInput(
+		sif.DataSignature, &b,
 		sif.OptNoGroup(),
 		sif.OptLinkedGroupID(gs.id),
 		sif.OptSignatureMetadata(ht, gs.fp),

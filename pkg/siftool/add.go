@@ -235,7 +235,8 @@ func getOptions(dt sif.DataType, fs *pflag.FlagSet) ([]sif.DescriptorInputOpt, e
 			return nil, errPartitionArgs
 		}
 
-		opts = append(opts,
+		opts = append(
+			opts,
 			sif.OptPartitionMetadata(sif.FSType(*partFS), sif.PartType(*partType), getArch()),
 		)
 

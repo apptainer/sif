@@ -70,14 +70,16 @@ func generateImages() error {
 	}
 
 	objectGenericJSON := func() (sif.DescriptorInput, error) {
-		return sif.NewDescriptorInput(sif.DataGenericJSON,
+		return sif.NewDescriptorInput(
+			sif.DataGenericJSON,
 			bytes.NewReader([]byte{0x7b, 0x7d}),
 			sif.OptObjectName("data.json"),
 		)
 	}
 
 	objectCryptoMessage := func() (sif.DescriptorInput, error) {
-		return sif.NewDescriptorInput(sif.DataCryptoMessage,
+		return sif.NewDescriptorInput(
+			sif.DataCryptoMessage,
 			bytes.NewReader([]byte{0xfe, 0xfe, 0xf0, 0xf0}),
 			sif.OptCryptoMessageMetadata(sif.FormatOpenPGP, sif.MessageClearSignature),
 		)
@@ -89,7 +91,8 @@ func generateImages() error {
 			return sif.DescriptorInput{}, err
 		}
 
-		return sif.NewDescriptorInput(sif.DataSBOM, bytes.NewReader(b),
+		return sif.NewDescriptorInput(
+			sif.DataSBOM, bytes.NewReader(b),
 			sif.OptSBOMMetadata(sif.SBOMFormatCycloneDXJSON),
 		)
 	}
@@ -113,7 +116,8 @@ func generateImages() error {
 	}
 
 	partSystem := func() (sif.DescriptorInput, error) {
-		return sif.NewDescriptorInput(sif.DataPartition,
+		return sif.NewDescriptorInput(
+			sif.DataPartition,
 			bytes.NewReader([]byte{0xfa, 0xce, 0xfe, 0xed}),
 			sif.OptPartitionMetadata(sif.FsRaw, sif.PartSystem, "386"),
 		)
@@ -125,7 +129,8 @@ func generateImages() error {
 			return sif.DescriptorInput{}, err
 		}
 
-		return sif.NewDescriptorInput(sif.DataPartition, bytes.NewReader(b),
+		return sif.NewDescriptorInput(
+			sif.DataPartition, bytes.NewReader(b),
 			sif.OptPartitionMetadata(sif.FsSquash, sif.PartPrimSys, "386"),
 		)
 	}
@@ -136,7 +141,8 @@ func generateImages() error {
 			return sif.DescriptorInput{}, err
 		}
 
-		return sif.NewDescriptorInput(sif.DataPartition, bytes.NewReader(b),
+		return sif.NewDescriptorInput(
+			sif.DataPartition, bytes.NewReader(b),
 			sif.OptPartitionMetadata(sif.FsExt3, sif.PartSystem, "amd64"),
 			sif.OptGroupID(2),
 		)
@@ -295,7 +301,8 @@ func generateImages() error {
 		}()
 
 		if opts := image.signOpts; opts != nil {
-			opts = append(opts,
+			opts = append(
+				opts,
 				integrity.OptSignWithTime(func() time.Time { return time.Date(2020, 6, 30, 0, 1, 56, 0, time.UTC) }),
 				integrity.OptSignDeterministic(),
 				integrity.OptSignWithoutPGPSignatureSalt(),

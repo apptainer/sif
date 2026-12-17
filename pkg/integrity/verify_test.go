@@ -727,7 +727,8 @@ func (v mockVerifier) verifySignature(_ context.Context, _ sif.Descriptor, _ dec
 func getSignedDummy(t *testing.T, fps ...[]byte) *sif.FileImage {
 	t.Helper()
 
-	di, err := sif.NewDescriptorInput(sif.DataGeneric, strings.NewReader("data"),
+	di, err := sif.NewDescriptorInput(
+		sif.DataGeneric, strings.NewReader("data"),
 		sif.OptGroupID(1),
 	)
 	if err != nil {
@@ -738,7 +739,8 @@ func getSignedDummy(t *testing.T, fps ...[]byte) *sif.FileImage {
 	dis = append(dis, di)
 
 	for _, fp := range fps {
-		di, err := sif.NewDescriptorInput(sif.DataSignature, strings.NewReader("sig"),
+		di, err := sif.NewDescriptorInput(
+			sif.DataSignature, strings.NewReader("sig"),
 			sif.OptSignatureMetadata(crypto.SHA256, fp),
 			sif.OptNoGroup(),
 			sif.OptLinkedGroupID(1),
@@ -752,7 +754,8 @@ func getSignedDummy(t *testing.T, fps ...[]byte) *sif.FileImage {
 
 	var buf sif.Buffer
 
-	fi, err := sif.CreateContainer(&buf,
+	fi, err := sif.CreateContainer(
+		&buf,
 		sif.OptCreateDeterministic(),
 		sif.OptCreateWithDescriptors(dis...),
 	)

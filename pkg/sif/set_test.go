@@ -39,7 +39,8 @@ func TestSetPrimPart(t *testing.T) {
 			createOpts: []CreateOpt{
 				OptCreateWithID("de170c43-36ab-44a8-bca9-1ea1a070a274"),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataPartition, []byte{0xfa, 0xce},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfa, 0xce},
 						OptPartitionMetadata(FsRaw, PartSystem, "386"),
 					),
 				),
@@ -55,10 +56,12 @@ func TestSetPrimPart(t *testing.T) {
 			createOpts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataPartition, []byte{0xfa, 0xce},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfa, 0xce},
 						OptPartitionMetadata(FsRaw, PartPrimSys, "386"),
 					),
-					getDescriptorInput(t, DataPartition, []byte{0xfe, 0xed},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfe, 0xed},
 						OptPartitionMetadata(FsRaw, PartSystem, "amd64"),
 					),
 				),
@@ -73,7 +76,8 @@ func TestSetPrimPart(t *testing.T) {
 			createOpts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataPartition, []byte{0xfa, 0xce},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfa, 0xce},
 						OptPartitionMetadata(FsRaw, PartSystem, "386"),
 					),
 				),
@@ -85,10 +89,12 @@ func TestSetPrimPart(t *testing.T) {
 			createOpts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataPartition, []byte{0xfa, 0xce},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfa, 0xce},
 						OptPartitionMetadata(FsRaw, PartPrimSys, "386"),
 					),
-					getDescriptorInput(t, DataPartition, []byte{0xfe, 0xed},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfe, 0xed},
 						OptPartitionMetadata(FsRaw, PartSystem, "amd64"),
 					),
 				),

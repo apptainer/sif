@@ -38,7 +38,8 @@ func makeTestSIF(t *testing.T, withDataObject bool) string {
 	}
 
 	if withDataObject {
-		err := app.Add(path, sif.DataPartition, bytes.NewReader([]byte{0xde, 0xad, 0xbe, 0xef}),
+		err := app.Add(
+			path, sif.DataPartition, bytes.NewReader([]byte{0xde, 0xad, 0xbe, 0xef}),
 			sif.OptPartitionMetadata(sif.FsSquash, sif.PartSystem, "386"),
 		)
 		if err != nil {
@@ -63,7 +64,8 @@ func runCommand(t *testing.T, cmd *cobra.Command, args []string, wantErr error) 
 		t.Fatalf("got error %v, want %v", got, want)
 	}
 
-	g := goldie.New(t,
+	g := goldie.New(
+		t,
 		goldie.WithTestNameForDir(true),
 		goldie.WithSubTestNameForDir(true),
 	)

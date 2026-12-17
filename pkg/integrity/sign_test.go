@@ -351,7 +351,8 @@ func TestGroupSigner_Sign(t *testing.T) {
 			if err == nil {
 				var buf sif.Buffer
 
-				fi, err := sif.CreateContainer(&buf,
+				fi, err := sif.CreateContainer(
+					&buf,
 					sif.OptCreateDeterministic(),
 					sif.OptCreateWithDescriptors(di),
 				)
