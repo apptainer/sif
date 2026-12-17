@@ -36,7 +36,7 @@ jobs:
       - name: Install Lint
         uses: golangci/golangci-lint-action@v7
         with:
-          version: v2.12
+          version: v2.16
           skip-pkg-cache: true
           skip-build-cache: true
 
