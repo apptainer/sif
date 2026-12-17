@@ -165,7 +165,8 @@ func TestDeleteObject(t *testing.T) {
 			createOpts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataPartition, []byte{0xfa, 0xce},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfa, 0xce},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "386"),
 					),
 				),
@@ -257,7 +258,8 @@ func TestDeleteObjects(t *testing.T) {
 			createOpts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataPartition, []byte{0xfa, 0xce},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfa, 0xce},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "386"),
 					),
 				),
@@ -330,7 +332,8 @@ func TestDeleteObjectAndAddObject(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			var b Buffer
 
-			f, err := CreateContainer(&b,
+			f, err := CreateContainer(
+				&b,
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
 					getDescriptorInput(t, DataGeneric, []byte("abc")),

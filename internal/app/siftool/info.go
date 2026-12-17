@@ -85,9 +85,9 @@ func (a *App) Header(path string) error {
 
 // writeList writes the list of descriptors in f to w.
 func writeList(w io.Writer, f *sif.FileImage) error {
-	fmt.Fprintln(w, ("------------------------------------------------------------------------------"))
+	fmt.Fprintln(w, "------------------------------------------------------------------------------")
 	fmt.Fprintf(w, "%-4s %-8s %-8s %-26s %s\n", "ID", "|GROUP", "|LINK", "|SIF POSITION (start-end)", "|TYPE")
-	fmt.Fprintln(w, ("------------------------------------------------------------------------------"))
+	fmt.Fprintln(w, "------------------------------------------------------------------------------")
 
 	f.WithDescriptors(func(d sif.Descriptor) bool {
 		fmt.Fprintf(w, "%-4d ", d.ID())

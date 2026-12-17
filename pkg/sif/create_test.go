@@ -125,7 +125,8 @@ func TestCreateContainer(t *testing.T) {
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
 					getDescriptorInput(t, DataGeneric, []byte{0xfa, 0xce}),
-					getDescriptorInput(t, DataPartition, []byte{0xfe, 0xed},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfe, 0xed},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "386"),
 					),
 				),
@@ -136,10 +137,12 @@ func TestCreateContainer(t *testing.T) {
 			opts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataGeneric, []byte{0xfa, 0xce},
+					getDescriptorInput(
+						t, DataGeneric, []byte{0xfa, 0xce},
 						OptObjectAlignment(0),
 					),
-					getDescriptorInput(t, DataPartition, []byte{0xfe, 0xed},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfe, 0xed},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "386"),
 						OptObjectAlignment(0),
 					),
@@ -151,10 +154,12 @@ func TestCreateContainer(t *testing.T) {
 			opts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataGeneric, []byte{0xfa, 0xce},
+					getDescriptorInput(
+						t, DataGeneric, []byte{0xfa, 0xce},
 						OptObjectAlignment(4),
 					),
-					getDescriptorInput(t, DataPartition, []byte{0xfe, 0xed},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfe, 0xed},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "386"),
 						OptObjectAlignment(4),
 					),
@@ -197,7 +202,8 @@ func TestFileImage_PrimaryArch(t *testing.T) {
 			opts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataPartition, []byte{0xfe, 0xed},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfe, 0xed},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "amd64"),
 					),
 				),
@@ -209,10 +215,12 @@ func TestFileImage_PrimaryArch(t *testing.T) {
 			opts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataPartition, []byte{0xfe, 0xed},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfe, 0xed},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "amd64"),
 					),
-					getDescriptorInput(t, DataPartition, []byte{0xca, 0xfe},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xca, 0xfe},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "arm64"),
 					),
 				),
@@ -224,7 +232,8 @@ func TestFileImage_PrimaryArch(t *testing.T) {
 			opts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataPartition, []byte{0xca, 0xfe},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xca, 0xfe},
 						OptPartitionMetadata(FsSquash, PartOverlay, "arm64"),
 					),
 				),
@@ -310,7 +319,8 @@ func TestCreateContainerAtPath(t *testing.T) {
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
 					getDescriptorInput(t, DataGeneric, []byte{0xfa, 0xce}),
-					getDescriptorInput(t, DataPartition, []byte{0xfe, 0xed},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfe, 0xed},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "386"),
 					),
 				),
@@ -321,10 +331,12 @@ func TestCreateContainerAtPath(t *testing.T) {
 			opts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataGeneric, []byte{0xfa, 0xce},
+					getDescriptorInput(
+						t, DataGeneric, []byte{0xfa, 0xce},
 						OptObjectAlignment(0),
 					),
-					getDescriptorInput(t, DataPartition, []byte{0xfe, 0xed},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfe, 0xed},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "386"),
 						OptObjectAlignment(0),
 					),
@@ -336,10 +348,12 @@ func TestCreateContainerAtPath(t *testing.T) {
 			opts: []CreateOpt{
 				OptCreateDeterministic(),
 				OptCreateWithDescriptors(
-					getDescriptorInput(t, DataGeneric, []byte{0xfa, 0xce},
+					getDescriptorInput(
+						t, DataGeneric, []byte{0xfa, 0xce},
 						OptObjectAlignment(4),
 					),
-					getDescriptorInput(t, DataPartition, []byte{0xfe, 0xed},
+					getDescriptorInput(
+						t, DataPartition, []byte{0xfe, 0xed},
 						OptPartitionMetadata(FsSquash, PartPrimSys, "386"),
 						OptObjectAlignment(4),
 					),

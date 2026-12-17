@@ -57,7 +57,8 @@ func Test_command_getAdd(t *testing.T) {
 			cmd := c.getAdd()
 
 			args := make([]string, 0, 2+len(tt.flags))
-			args = append(args,
+			args = append(
+				args,
 				makeTestSIF(t, false),
 				filepath.Join("testdata", "input", "input.bin"),
 			)

@@ -141,7 +141,8 @@ func TestApp_Setprim(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	err = a.Add(path, sif.DataPartition, bytes.NewReader([]byte{0xde, 0xad, 0xbe, 0xef}),
+	err = a.Add(
+		path, sif.DataPartition, bytes.NewReader([]byte{0xde, 0xad, 0xbe, 0xef}),
 		sif.OptPartitionMetadata(sif.FsSquash, sif.PartSystem, "386"),
 	)
 	if err != nil {
